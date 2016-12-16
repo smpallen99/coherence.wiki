@@ -8,3 +8,4 @@ _NOTE: This wiki is maintained by the community. As such, it might not be up to 
 ## FAQ
 * [[How to Protect Pages at the Controller Level]]
 * [[Testing with Coherence]]
+* [[Restart Survivable Sessions]]
