@@ -3,4 +3,4 @@ By default, the `Coherence.Authentication.Session` plug looks up a session_token
 To allow active sessions to survive a server restart, you have two options
 
 1. Use the `rememberable` option and click the `Remember Me` checkbox when logging in.
-2. Setup [[Session token Persistance - Ecto]]
+2. Setup [[Session token Ecto Persistance]]
