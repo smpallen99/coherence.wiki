@@ -1,6 +1,6 @@
 The `Coherence.Authentication.Session` plug supports persisting the credentials in a database through the `Coherence.DbStore` protocol. 
 
-With this implemented, verification of a logged in user's credentials is first done against the in memory Agent store. If the credentials are found in the Agent, nothing else if required. If the credentials are not found, then the database is checked for the for the user. So, the database is accessed on login, logout, and if the Agent data is lost (server restart).
+With this implemented, verification of a logged in user's credentials is first done against the in memory Agent store. If the credentials are found in the Agent, nothing else if required. If the credentials are not found, then the database is checked for the user. So, the database is accessed on login, logout, and if the Agent data is lost (server restart).
 
 The following example is from a project that uses my `plug_auth` package, before I moved it over to Coherence. So, I have not tested this example on Coherence, but expect that is should work. Please feel free to update this wiki entry if you try this and have verified that it works/does not work.
 
@@ -10,7 +10,7 @@ Implement the `Coherence.DbStore` protocol somewhere in your project.
 
 ```elixir
 # lib/my_project/db_store.ex
-defimpl PlugAuth.DbStore, for: MyProject.User do
+defimpl Coherence.DbStore, for: MyProject.User do
   alias MyProject.Repo
   alias MyProject.EctoDbSession
 
@@ -140,7 +140,7 @@ defmodule MyProject.Session do
   def changeset(model, params \\ %{}) do
     model
     |> cast(params, @fields)
-    |> validate_required(@fields
+    |> validate_required(@fields)
     |> unique_constraint(:token)
   end
 end
