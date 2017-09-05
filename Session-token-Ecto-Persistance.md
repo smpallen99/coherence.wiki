@@ -145,3 +145,85 @@ defmodule MyProject.Session do
   end
 end
 ```
+
+Configure the router.
+
+```elixir
+defmodule MyProjectWeb.Router do
+  use MyProjectWeb, :router
+  use Coherence.Router
+
+  @user_schema Application.get_env(:coherence, :user_schema)
+  @id_key Application.get_env(:coherence, :schema_key)
+
+  pipeline :browser do
+    plug :accepts, ["html"]
+    plug :fetch_session
+    plug :fetch_flash
+    plug :protect_from_forgery
+    plug :put_secure_browser_headers
+    plug Coherence.Authentication.Session,
+      store: Coherence.CredentialStore.Session,
+      db_model: @user_schema,
+      id_key: @id_key
+  end
+
+  pipeline :protected do
+    plug :accepts, ["html"]
+    plug :fetch_session
+    plug :fetch_flash
+    plug :protect_from_forgery
+    plug :put_secure_browser_headers
+    plug Coherence.Authentication.Session,
+      protected: true,
+      store: Coherence.CredentialStore.Session,
+      db_model: @user_schema,
+      id_key: @id_key
+  end
+
+  # ...
+
+end
+```
+
+## Token authentication
+
+Token authentication expects a different function signature for `get_user_data`, so we'll have to do some extra setup.
+
+Create a module to handle token authentication somewhere in your app.
+
+```elixir
+# lib/my_project/token_db_store.ex
+defmodule MyProject.TokenDbStore do
+  @user_schema Application.get_env(:coherence, :user_schema)
+  @id_key Application.get_env(:coherence, :schema_key)
+  
+  def get_user_data(creds),
+    do: Coherence.CredentialStore.Session.get_user_data({creds, @user_schema, @id_key})
+end
+```
+
+Add it to the router.
+
+```elixir
+# lib/my_project_web/router.ex
+defmodule MyProject.Router do
+  use MyProject, :router
+  use Coherence.Router
+
+  # ...
+
+  pipeline :protected_api do
+    plug :accepts, ["json"]
+    plug Coherence.Authentication.Token,
+      protected: true,
+      store: MyProject.TokenDbStore,
+      source: :header,
+      param: "x-auth-token"
+
+  # ...
+
+end
+```
+
+Finally, create new controllers and views for token auth as mentioned in https://github.com/smpallen99/coherence/issues/173, making sure to persist created tokens using `Coherence.CredentialStore.Session`. Note that the example may not be functional with recent versions of Phoenix.
