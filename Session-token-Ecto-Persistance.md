@@ -126,7 +126,9 @@ Create a schema for the session.
 ```elixir
 # web/models/session.ex
 defmodule MyProject.Session do
-  use MyProject.Web, :model
+  use Ecto.Schema
+
+  import Ecto.Changeset
 
   schema "sessions" do
     field :token, :string
@@ -184,6 +186,15 @@ defmodule MyProjectWeb.Router do
   # ...
 
 end
+```
+
+Finally, check if you need to add missing keys to your config.
+
+```elixir
+config :coherence,
+  session_model: MyProject.Session,
+  session_repo: MyProject.Repo,
+  schema_key: :id
 ```
 
 ## Token authentication
